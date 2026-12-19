@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phường Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--sky:light-dark(#4fb3e8,#1d5b85);--soft:light-dark(#eef7fd,#122236);--line:light-dark(#d5e6f2,#24405c);--mut:light-dark(#4b6077,#9fb5c9);--or:#ff7a1a;--or-ink:light-dark(#b54c00,#ffa25e);--ok:light-dark(#127a3e,#5fd18f);--bad:light-dark(#c0262d,#ff7b80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--or);border-color:var(--or);color:#1a0d00}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.mut{color:var(--mut);font-size:14px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.card{background:var(--soft);border-radius:14px;padding:16px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft);border:1px solid var(--line)}
+.tag.dead{background:var(--or);color:#1a0d00;border-color:var(--or)}
+.tag.win{background:var(--sky);color:#10223a;border-color:var(--sky)}
+.tag.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+section{padding:22px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:24px;margin-bottom:12px}
+.top{background:var(--sky);color:light-dark(#10223a,#fff);padding:14px 0 20px}
+.bar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.bar a{font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.top h1{font-size:clamp(28px,6vw,42px);margin-top:8px}
+.lead{font-size:17px;margin:6px 0 0;font-weight:500}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nav a{background:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.25));padding:0 14px;border-radius:99px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:15px}
+.notice{background:#fff3cd;color:#5c4200;padding:12px 14px;border-radius:12px;margin:12px 0;font-size:15px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
+.room{display:block;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);text-decoration:none;min-height:76px}
+.room b{font:700 19px/1.1 Outfit,sans-serif;display:block}
+.room span{font-size:13px;color:var(--mut)}
+.room.mine{border:2px solid var(--or)}
+.cur{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:700px){.cur{grid-template-columns:minmax(0,1fr)}}
+.qr{aspect-ratio:54/64;border-radius:14px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;overflow:hidden;text-align:center;padding:10px;color:#4b6077}
+.qr img{width:100%;height:100%;object-fit:contain}
+.who{font:700 26px/1.15 Outfit,sans-serif}
+.due{font:700 38px/1 Outfit,sans-serif;color:var(--or-ink)}
+.split{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.split div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.split b{font:700 18px/1.2 Outfit,sans-serif;display:block}
+.prog{height:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:var(--or)}
+.fee{margin-top:16px;border:2px dashed var(--or);border-radius:14px;padding:12px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rule{border-left:4px solid var(--sky);padding:4px 0 4px 12px}.rule b{font:700 22px/1.2 Outfit,sans-serif;display:block}.rule.or{border-color:var(--or)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.tools input{flex:1 1 200px;width:auto}.tools select{width:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}.stack td:empty{display:none}}
+dialog{border:0;border-radius:16px;padding:18px;max-width:440px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.hero{padding:30px 0}
+.hero p{font-size:17px;max-width:60ch}
+.gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #c7c7c7;font-size:17px;min-height:50px;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="bar"><a href="#" id="brand">Phường Online</a><span id="userBox"></span></div>
+  <h1 id="ttl">Phường Online</h1>
+  <p class="lead" id="lead">Đang tải…</p>
+  <nav class="nav" id="nav" hidden><a href="#">Các phòng</a><a href="#me">Thông tin của tôi</a><a href="#admin" id="navAdmin" hidden>Quản lý</a></nav>
+</div></header>
+<div class="wrap"><div id="iab" class="notice" hidden>Bạn đang mở trong ứng dụng Facebook/Zalo nên <b>không đăng nhập Google được</b>. Bấm nút <b>⋯</b> (hoặc ⋮) ở góc trên, chọn <b>Mở bằng trình duyệt</b> (Safari / Chrome) rồi đăng nhập.</div>
+<div id="err" class="notice" hidden></div></div>
+
+<main id="view"></main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<footer class="wrap" style="padding:24px 16px 40px"><p class="mut">Ứng dụng chỉ ghi sổ và tạo mã QR; tiền chuyển trực tiếp giữa các thành viên qua ngân hàng. Mỗi người tối đa 5 phòng, mỗi phòng 1 suất.</p></footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, updateDoc, onSnapshot, collection, writeBatch, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBG7SnjgxJ4kUH-yncRzn4eMxAQYFf-2mA",
+  authDomain: "phuong-online.firebaseapp.com",
+  projectId: "phuong-online",
+  storageBucket: "phuong-online.firebasestorage.app",
+  messagingSenderId: "520019267937",
+  appId: "1:520019267937:web:2bada9c27a6e0afd4e3520"
+};
+const fb = initializeApp(firebaseConfig), auth = getAuth(fb), db = getFirestore(fb);
+
+// ---------------- constants & helpers
+const ROOMS = 100, MAXR = 5, CH = 50, PER = 50;
+const DEF = {title:'Phường Online',total:365,first:3000,firstFee:1000,alive:3000,aliveFee:0,dead:4000,deadFee:0,deposit:0,feeBin:'',feeAcc:'',feeHolder:'',blockDebt:true};
+const BANKS = [["970436","Vietcombank"],["970415","VietinBank"],["970418","BIDV"],["970405","Agribank"],["970407","Techcombank"],["970422","MB Bank"],["970416","ACB"],["970432","VPBank"],["970423","TPBank"],["970403","Sacombank"],["970441","VIB"],["970443","SHB"],["970437","HDBank"],["970448","OCB"],["970426","MSB"],["970440","SeABank"],["970431","Eximbank"],["970449","LPBank"],["970428","Nam A Bank"],["970409","Bac A Bank"],["970425","ABBANK"],["970454","BVBank (Viet Capital)"],["970452","KienlongBank"],["970412","PVcomBank"],["970419","NCB"],["970427","VietABank"],["970433","Vietbank"],["970438","BaoViet Bank"],["970400","Saigonbank"],["970430","PGBank"],["970429","SCB"],["546034","CAKE by VPBank"],["970424","Shinhan Bank"],["970457","Woori Bank"],["422589","CIMB"],["970458","UOB"]];
+const bankName = b => (BANKS.find(x=>x[0]===b)||[b,b||''])[1];
+const $ = i => document.getElementById(i);
+const view = $('view');
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd = n => (Number(n)||0).toLocaleString('vi-VN')+'đ';
+const rid = r => 'r'+String(r).padStart(3,'0');
+const qrUrl = (bin,acc,amt,info,holder) => bin&&acc ? `https://img.vietqr.io/image/${encodeURIComponent(bin)}-${encodeURIComponent(acc)}-compact2.png?amount=${Math.round(amt)||''}&addInfo=${encodeURIComponent(info||'')}&accountName=${encodeURIComponent(holder||'')}` : '';
+const bankOpts = sel => '<option value="">— Chọn ngân hàng —</option>'+BANKS.map(([b,n])=>`<option value="${b}"${b===sel?' selected':''}>${esc(n)}</option>`).join('');
+const isIAB = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line\//i.test(navigator.userAgent);
+$('iab').hidden = !isIAB;
+function showErr(e){const m=e?.code==='permission-denied'?'Bạn không có quyền làm việc này.':(e?.message||String(e));$('err').textContent='Lỗi: '+m;$('err').hidden=false;setTimeout(()=>$('err').hidden=true,8000)}
+
+// ---------------- global state
+let me=null, prof={}, cfg={...DEF}, ownerUid=undefined, summary={}, isAdmin=false;
+let route='', room=0, roomDoc={}, kys=[], slots=new Map(), pays={}, deps={}, unsubRoom=[], page=0;
+const myRooms = () => Object.fromEntries(Object.entries(prof.rooms||{}).filter(([,v])=>v));
+const myCount = () => Object.keys(myRooms()).length;
+
+// ---------------- room math
+const curK=()=>kys.length?kys[kys.length-1].k:0;
+const winnerOf=k=>kys.find(x=>x.k===k)?.slot;
+const wonAt=n=>kys.find(x=>x.slot===n)?.k;
+function due(n,k){
+  if(!k||!slots.has(n)||winnerOf(k)===n)return{pot:0,fee:0,kind:''};
+  if(k===1)return{pot:cfg.first,fee:cfg.firstFee,kind:'first'};
+  const w=wonAt(n);
+  return w&&w<k?{pot:cfg.dead,fee:cfg.deadFee,kind:'dead'}:{pot:cfg.alive,fee:cfg.aliveFee,kind:'alive'};
+}
+const tot=d=>d.pot+d.fee;
+const payV=(n,k)=>pays[k+'_'+n]||0;
+function debt(n){let days=0,amt=0;const K=curK();for(let k=1;k<K;k++){const d=due(n,k);if(tot(d)>0&&!payV(n,k)){days++;amt+=tot(d)}}return{days,amt}}
+function stats(k){let pot=0,fee=0,paid=0,payers=0,got=0,conf=0;for(const n of slots.keys()){const d=due(n,k);if(tot(d)>0){payers++;pot+=d.pot;fee+=d.fee;const v=payV(n,k);if(v){paid++;got+=d.pot}if(v===2)conf++}}return{pot,fee,paid,payers,got,conf}}
+const mySlot=()=>{const v=myRooms()[rid(room)];return v?+v:null};
+function dayDate(k){if(!roomDoc.start||!k)return '';const [y,m,d]=roomDoc.start.split('-').map(Number);return new Date(y,m-1,d+k-1).toLocaleDateString('vi-VN')}
+const dayLbl=k=>'Ngày '+k+(dayDate(k)?' ('+dayDate(k)+')':'');
+const chunkRef=n=>doc(db,'rooms',rid(room),'chunks','c'+Math.floor((n-1)/CH));
+const payRef=k=>doc(db,'rooms',rid(room),'pays','m'+Math.floor((k-1)/30));
+
+// ---------------- auth
+async function login(){
+  try{await signInWithPopup(auth,new GoogleAuthProvider())}
+  catch(e){
+    if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return signInWithRedirect(auth,new GoogleAuthProvider());
+    if(e.code==='auth/disallowed-useragent'||isIAB){$('iab').hidden=false;return}
+    if(e.code==='auth/unauthorized-domain'){showErr({message:'Tên miền này chưa được thêm vào Firebase (Authorized domains).'});return}
+    if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')showErr(e);
+  }
+}
+getRedirectResult(auth).catch(()=>{});
+let globalUnsubs=[];
+onAuthStateChanged(auth,u=>{
+  me=u;globalUnsubs.forEach(f=>f());globalUnsubs=[];
+  $('userBox').innerHTML=u?`<span class="mut" style="color:inherit">${esc(u.displayName||u.email||'')}</span> <button class="sm" id="btnOut">Đăng xuất</button>`:'';
+  if(u){$('btnOut').onclick=()=>signOut(auth);
+    globalUnsubs.push(onSnapshot(doc(db,'config','main'),s=>{cfg={...DEF,...(s.exists()?s.data():{})};render()},showErr));
+    globalUnsubs.push(onSnapshot(doc(db,'config','owner'),s=>{ownerUid=s.exists()?s.data().uid:null;isAdmin=ownerUid===u.uid;render()},showErr));
+    globalUnsubs.push(onSnapshot(doc(db,'config','summary'),s=>{summary=s.exists()?(s.data().days||{}):{};render()},showErr));
+    globalUnsubs.push(onSnapshot(doc(db,'users',u.uid),s=>{prof=s.exists()?s.data():{};render()},showErr));
+  }else{prof={};ownerUid=undefined;isAdmin=false}
+  route=null;go();
+});
+
+// ---------------- routing
+function go(){
+  const h=location.hash;const m=/^#p(\d{1,3})$/.exec(h);
+  const nr=m&&+m[1]>=1&&+m[1]<=ROOMS?+m[1]:0;
+  const nroute=nr?'room':h==='#me'?'me':h==='#admin'?'admin':'home';
+  if(nroute===route&&nr===room)return;
+  route=nroute;
+  if(nr!==room||!me||(nr&&!unsubRoom.length)){unsubRoom.forEach(f=>f());unsubRoom=[];room=nr;roomDoc={};kys=[];slots=new Map();pays={};deps={};page=0;
+    if(room&&me){const R=rid(room);
+      unsubRoom.push(onSnapshot(doc(db,'rooms',R),s=>{roomDoc=s.exists()?s.data():{};kys=Object.entries(roomDoc.winners||{}).filter(([,v])=>v!=null).map(([k,v])=>({k:+k,slot:+v})).sort((a,b)=>a.k-b.k);render()},showErr));
+      unsubRoom.push(onSnapshot(collection(db,'rooms',R,'chunks'),s=>{const mm=new Map();s.forEach(d=>{for(const [n,v] of Object.entries(d.data().s||{}))if(v&&v.name)mm.set(+n,v)});slots=mm;render()},showErr));
+      unsubRoom.push(onSnapshot(collection(db,'rooms',R,'pays'),s=>{const p={};s.forEach(d=>Object.assign(p,d.data().d||{}));pays=p;render()},showErr));
+      unsubRoom.push(onSnapshot(doc(db,'rooms',R,'meta','deps'),s=>{deps=s.exists()?s.data():{};render()},showErr));
+    }}
+  view.innerHTML='';scrollTo(0,0);render(true);
+}
+addEventListener('hashchange',go);
+
+// ---------------- render dispatch
+function render(full){
+  $('nav').hidden=!me;$('navAdmin').hidden=!isAdmin;
+  if(!me)return renderLogin();
+  if(route==='room')return renderRoom(full);
+  if(route==='me')return renderMe(full);
+  if(route==='admin')return renderAdmin(full);
+  return renderHome();
+}
+
+function renderLogin(){
+  $('ttl').textContent='Phường Online';$('lead').textContent='Chơi phường ngày: 100 phòng, mỗi phòng 365 suất, mỗi ngày 1 người hốt.';
+  view.innerHTML=`<div class="wrap hero"><h2 style="font-size:28px">Đăng nhập để tham gia</h2><p>Dùng tài khoản Google (Gmail) để vào. Sau khi đăng nhập, bạn chọn phòng, chọn suất và nhập tài khoản ngân hàng để nhận tiền khi hốt.</p><p><button class="gbtn" id="btnIn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2 5.1-4.4 6.7v5.6h7.1c4.2-3.8 6.5-9.5 6.5-16.3z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.6c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.2c-.4-1.3-.7-2.7-.7-4.2s.3-2.9.7-4.2v-5.7H4.5C3 17.1 2 20.4 2 24s1 6.9 2.5 9.9l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 7 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>Đăng nhập bằng Google</button></p></div>`;
+  $('btnIn').onclick=login;
+}
+
+// ---------------- home
+function renderHome(){
+  $('ttl').textContent=cfg.title||DEF.title;
+  $('lead').textContent=`${ROOMS} phòng · mỗi phòng ${cfg.total} suất · mỗi ngày 1 người hốt · bạn đang chơi ${myCount()}/${MAXR} phòng`;
+  const mine=myRooms(),f=view.querySelector('#roomFlt')?.value||'all';
+  const needProfile=!prof.name||!prof.acc;
+  const owner=ownerUid===null?`<div class="notice">App chưa có chủ phường. Nếu bạn là người lập app, vào <a href="#admin"><b>Quản lý</b></a> để nhận quyền.</div>`:'';
+  let tiles='';
+  for(let r=1;r<=ROOMS;r++){const d=summary[rid(r)]||0,m=mine[rid(r)];
+    if(f==='mine'&&!m)continue;if(f==='run'&&!d)continue;if(f==='new'&&d)continue;
+    tiles+=`<a class="room${m?' mine':''}" href="#p${r}"><b>Phòng ${r}</b><span>${d?(d>=cfg.total?'Đã kết thúc':'Đang ngày '+d):'Chưa bắt đầu'}${m?'<br>Suất của bạn: '+esc(m):''}</span></a>`}
+  view.innerHTML=`<section><div class="wrap">${owner}
+    ${needProfile?`<div class="notice">Bạn chưa nhập tài khoản ngân hàng nhận tiền. <a href="#me"><b>Nhập ngay</b></a> trước khi vào phòng.</div>`:''}
+    <h2>Phòng của bạn (${myCount()}/${MAXR})</h2>
+    <p>${Object.keys(mine).length?Object.entries(mine).sort().map(([r,n])=>`<a class="tag" style="margin:0 6px 6px 0;padding:6px 12px" href="#p${+r.slice(1)}">Phòng ${+r.slice(1)} · Suất ${esc(n)}</a>`).join(''):'<span class="mut">Bạn chưa vào phòng nào. Chọn một phòng bên dưới.</span>'}</p>
+  </div></section>
+  <section><div class="wrap"><h2>Tất cả phòng</h2>
+    <div class="tools"><select id="roomFlt" aria-label="Lọc phòng"><option value="all">Tất cả ${ROOMS} phòng</option><option value="mine">Phòng của tôi</option><option value="run">Đang chạy</option><option value="new">Chưa bắt đầu</option></select></div>
+    <div class="rooms">${tiles||'<p class="mut">Không có phòng nào.</p>'}</div></div></section>`;
+  $('roomFlt').value=f;$('roomFlt').onchange=renderHome;
+}
+
+// ---------------- my info
+function renderMe(full){
+  $('ttl').textContent='Thông tin của tôi';$('lead').textContent='Dùng để đăng ký suất và tạo mã QR nhận tiền khi bạn hốt.';
+  if(!full&&view.querySelector('#fMe'))return;
+  view.innerHTML=`<section><div class="wrap" style="max-width:560px"><form id="fMe" class="card">
+    <label for="pName">Họ tên</label><input id="pName" required value="${esc(prof.name||me.displayName||'')}">
+    <label for="pPhone">Số điện thoại</label><input id="pPhone" type="tel" required value="${esc(prof.phone||'')}">
+    <label for="pBin">Ngân hàng nhận tiền</label><select id="pBin" required>${bankOpts(prof.bin)}</select>
+    <label for="pAcc">Số tài khoản</label><input id="pAcc" inputmode="numeric" required value="${esc(prof.acc||'')}">
+    <label for="pHolder">Tên chủ tài khoản (viết hoa không dấu)</label><input id="pHolder" required value="${esc(prof.holder||'')}" placeholder="NGUYEN VAN A">
+    <div id="pPrev" style="max-width:200px;margin-top:12px"></div>
+    <p style="margin:14px 0 0"><button class="pri" type="submit">Lưu thông tin</button></p>
+    <p class="mut" id="pMsg"></p>
+    <p class="mut">Khi lưu, thông tin mới sẽ được cập nhật vào tất cả các suất bạn đang có.</p>
+  </form></div></section>`;
+  const prev=()=>{const u=qrUrl($('pBin').value,$('pAcc').value.trim(),0,'Thu QR',$('pHolder').value);$('pPrev').innerHTML=u?`<div class="qr"><img alt="Mã QR thử" src="${esc(u)}"></div><p class="mut">Mã QR mẫu: quét thử bằng app ngân hàng để kiểm tra đúng tên.</p>`:''};
+  ['pBin','pAcc','pHolder'].forEach(i=>$(i).addEventListener('change',prev));prev();
+  $('fMe').onsubmit=async e=>{e.preventDefault();const msg=$('pMsg');msg.textContent='Đang lưu…';
+    const p={name:$('pName').value.trim(),phone:$('pPhone').value.trim(),bin:$('pBin').value,acc:$('pAcc').value.replace(/\s/g,''),holder:$('pHolder').value.trim().toUpperCase()};
+    if(!p.name||!p.phone||!p.bin||!p.acc||!p.holder){msg.textContent='Điền đủ các ô.';return}
+    try{await setDoc(doc(db,'users',me.uid),p,{merge:true});
+      for(const [r,n] of Object.entries(myRooms())){const c='c'+Math.floor((n-1)/CH);
+        await setDoc(doc(db,'rooms',r,'chunks',c),{s:{[n]:{uid:me.uid,...p}},last:String(n)},{merge:true}).catch(()=>{})}
+      msg.textContent='Đã lưu.'}catch(err){msg.textContent='';showErr(err)}};
+}
+
+// ---------------- admin (global)
+function renderAdmin(full){
+  $('ttl').textContent='Quản lý';$('lead').textContent='Cài đặt chung cho cả 100 phòng.';
+  if(ownerUid===null){view.innerHTML=`<section><div class="wrap"><div class="card"><h3>Nhận quyền chủ phường</h3><p>App chưa có chủ phường. Người bấm nút này đầu tiên sẽ là chủ phường vĩnh viễn (quản lý mọi phòng).</p><button class="pri" id="claim">Tôi là chủ phường</button></div></div></section>`;
+    $('claim').onclick=()=>setDoc(doc(db,'config','owner'),{uid:me.uid}).catch(showErr);return}
+  if(!isAdmin){view.innerHTML=`<section><div class="wrap"><p>Chỉ chủ phường mới vào được trang này.</p></div></section>`;return}
+  if(!full&&view.querySelector('#fCfg'))return;
+  const n=(id,l,v,st)=>`<div><label for="${id}">${l}</label><input id="${id}" type="number" min="0" step="${st||500}" value="${esc(v)}"></div>`;
+  view.innerHTML=`<section><div class="wrap" style="max-width:640px"><form id="fCfg" class="card">
+    <label for="cTitle">Tên app</label><input id="cTitle" value="${esc(cfg.title)}">
+    <div class="row2">${n('cTotal','Số suất mỗi phòng',cfg.total,1)}${n('cDeposit','Tiền cọc mỗi suất (đ)',cfg.deposit,1000)}</div>
+    <h3 style="margin-top:16px">Ngày đầu</h3><div class="row2">${n('cFirst','Vào quỹ người hốt',cfg.first)}${n('cFirstFee','Phí quản lý',cfg.firstFee)}</div>
+    <h3 style="margin-top:16px">Các ngày sau, suất chưa hốt</h3><div class="row2">${n('cAlive','Vào quỹ người hốt',cfg.alive)}${n('cAliveFee','Phí quản lý',cfg.aliveFee)}</div>
+    <h3 style="margin-top:16px">Suất đã hốt (từ hôm sau)</h3><div class="row2">${n('cDead','Vào quỹ người hốt',cfg.dead)}${n('cDeadFee','Phí quản lý',cfg.deadFee)}</div>
+    <h3 style="margin-top:16px">Tài khoản nhận phí quản lý</h3>
+    <label for="cBin">Ngân hàng</label><select id="cBin">${bankOpts(cfg.feeBin)}</select>
+    <div class="row2"><div><label for="cAcc">Số tài khoản</label><input id="cAcc" inputmode="numeric" value="${esc(cfg.feeAcc)}"></div><div><label for="cHolder">Tên chủ TK</label><input id="cHolder" value="${esc(cfg.feeHolder)}"></div></div>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="cBlock" style="width:22px;min-height:22px" ${cfg.blockDebt?'checked':''}> Không cho người đang nợ được bốc thăm hốt</label>
+    <p style="margin:14px 0 0"><button class="pri" type="submit">Lưu cài đặt</button> <span id="cMsg" class="mut"></span></p>
+  </form></div></section>`;
+  $('fCfg').onsubmit=async e=>{e.preventDefault();const v=i=>Math.max(0,+$(i).value||0);
+    try{await setDoc(doc(db,'config','main'),{title:$('cTitle').value.trim()||DEF.title,total:Math.min(400,Math.max(1,v('cTotal')||365)),deposit:v('cDeposit'),first:v('cFirst'),firstFee:v('cFirstFee'),alive:v('cAlive'),aliveFee:v('cAliveFee'),dead:v('cDead'),deadFee:v('cDeadFee'),feeBin:$('cBin').value,feeAcc:$('cAcc').value.replace(/\s/g,''),feeHolder:$('cHolder').value.trim().toUpperCase(),blockDebt:$('cBlock').checked});$('cMsg').textContent='Đã lưu.'}catch(err){showErr(err)}};
+}
+
+// ---------------- room
+function renderRoom(full){
+  const k=curK(),st=stats(k),ms=mySlot(),w=winnerOf(k),ws=slots.get(w);
+  $('ttl').textContent='Phòng '+room;
+  $('lead').textContent=k?`${dayLbl(k)} · Suất ${w} — ${ws?.name||''} hốt · ${slots.size}/${cfg.total} suất có người`:`Chưa bắt đầu · ${slots.size}/${cfg.total} suất có người`;
+  if(full||!view.querySelector('#rCur')){
+    view.innerHTML=`<section id="rCur"><div class="wrap"><h2 id="curH"></h2><div class="cur"><div id="qrCol"></div><div id="infoCol"></div></div></div></section>
+    <section><div class="wrap"><h2>Cách tính tiền mỗi ngày</h2><div class="rules" id="rules"></div></div></section>
+    <section id="secAdm" hidden><div class="wrap"><h2>Quản lý phòng ${room}</h2><div class="rules" style="gap:16px" id="adm"></div></div></section>
+    <section><div class="wrap"><h2>Danh sách suất</h2>
+      <div class="tools"><input id="q" type="search" placeholder="Tìm tên, số suất, SĐT" aria-label="Tìm"><select id="flt" aria-label="Lọc"><option value="all">Có người</option><option value="alive">Chưa hốt</option><option value="dead">Đã hốt</option><option value="unpaid">Chưa đóng hôm nay</option><option value="debt">Đang nợ</option><option value="empty">Suất trống</option></select></div>
+      <table class="stack"><thead><tr><th>Suất</th><th>Thành viên</th><th>Trạng thái</th><th>Hôm nay</th><th>Nợ</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+      <div class="pager"><button id="pPrev">‹ Trước</button><span id="pInfo" class="mut"></span><button id="pNext">Sau ›</button></div></div></section>
+    <section><div class="wrap"><h2>Lịch sử các ngày</h2><div style="overflow-x:auto"><table><thead><tr><th>Ngày</th><th>Người hốt</th><th>Quỹ</th><th>Đã đóng</th></tr></thead><tbody id="hist"></tbody></table></div></div></section>`;
+    $('q').oninput=()=>{page=0;renderList()};$('flt').onchange=()=>{page=0;renderList()};
+    $('pPrev').onclick=()=>{page--;renderList()};$('pNext').onclick=()=>{page++;renderList()};
+    $('tb').addEventListener('click',onListClick);
+    renderAdm();
+  }
+  $('curH').textContent=k?dayLbl(k)+': đóng tiền cho người hốt':'Phòng chưa bắt đầu';
+  // QR column
+  let qrHtml='<div class="qr">Chưa chốt người hốt</div>';
+  const d=ms&&k?due(ms,k):null;
+  if(k&&ws){const u=qrUrl(ws.bin,ws.acc,d?d.pot:0,`P${room} N${k} S${ms||''}`,ws.holder);
+    qrHtml=u?`<div class="qr"><img alt="Mã QR chuyển tiền cho người hốt" src="${esc(u)}"></div>`:'<div class="qr">Người hốt chưa nhập tài khoản</div>'}
+  $('qrCol').innerHTML=qrHtml+(k&&ws?`<p class="mut">${esc(bankName(ws.bin))} · ${esc(ws.acc||'')} · ${esc(ws.holder||'')}</p>`:'');
+  // info column
+  let info=`<div class="mut">Người hốt</div><div class="who">${k&&ws?'Suất '+w+' · '+esc(ws.name):'—'}</div>`;
+  if(ms){
+    const db_=debt(ms);
+    info+=`<p>Bạn ở <b>suất ${ms}</b>${wonAt(ms)?` · <span class="tag dead">Đã hốt ngày ${wonAt(ms)}</span>`:' · <span class="tag">Chưa hốt</span>'}${deps[ms]?' · <span class="tag">Đã cọc</span>':''}</p>`;
+    if(db_.days)info+=`<p class="bad">Bạn đang nợ ${db_.days} ngày, tổng ${vnd(db_.amt)}. Hãy đóng bù và báo chủ phường.</p>`;
+    if(k){const t=tot(d),v=payV(ms,k);
+      info+=`<div class="mut" style="margin-top:10px">Bạn cần đóng hôm nay</div><div class="due">${vnd(t)}</div>`;
+      if(t)info+=`<div class="split"><div><span class="mut">Quét QR bên cạnh</span><b>${vnd(d.pot)}</b></div>${d.fee?`<div><span class="mut">Phí quản lý</span><b>${vnd(d.fee)}</b></div>`:''}</div>`;
+      info+=t===0?'<p class="ok">Bạn hốt hôm nay, không phải đóng.</p>':v===2?'<p class="ok">✓ Chủ phường đã xác nhận bạn đóng hôm nay.</p>':v===1?'<p class="ok">✓ Bạn đã báo chuyển, chờ chủ phường xác nhận.</p>':'<button class="pri" id="btnPaid">Tôi đã chuyển khoản</button>';
+    }
+  }else if(slots.size<cfg.total){
+    info+=myCount()>=MAXR?`<p>Bạn đã chơi đủ ${MAXR} phòng.</p>`:`<p>Bạn chưa có suất trong phòng này.</p><button class="pri" id="btnJoin">Vào phòng (chọn suất trống)</button><p class="mut">Hoặc bấm “Chọn” ở một suất trống trong danh sách.</p>`;
+  }else info+='<p>Phòng đã kín suất.</p>';
+  info+=k?`<div style="margin-top:14px"><div class="mut">Đã thu ${vnd(st.got)} / ${vnd(st.pot)} · ${st.paid}/${st.payers} suất báo đóng</div><div class="prog"><i style="width:${st.pot?Math.round(st.got/st.pot*100):0}%"></i></div></div>`:'';
+  const myFee=d?d.fee:0;
+  if(k&&myFee>0){const u=qrUrl(cfg.feeBin,cfg.feeAcc,myFee,`Phi P${room} N${k} S${ms}`,cfg.feeHolder);
+    info+=`<div class="fee"><div class="qr" style="aspect-ratio:54/64">${u?`<img alt="QR phí quản lý" src="${esc(u)}">`:'Chưa có'}</div><div><b>Phí quản lý ${vnd(myFee)}</b><div class="mut">Chuyển riêng cho chủ phường${cfg.feeAcc?': '+esc(bankName(cfg.feeBin))+' · '+esc(cfg.feeAcc):''}</div></div></div>`}
+  $('infoCol').innerHTML=info;
+  $('btnPaid')&&($('btnPaid').onclick=async()=>{$('btnPaid').disabled=true;const key=k+'_'+ms;try{await setDoc(payRef(k),{d:{[key]:1},last:key,room:rid(room)},{merge:true})}catch(e){showErr(e);$('btnPaid').disabled=false}});
+  $('btnJoin')&&($('btnJoin').onclick=()=>{for(let n=1;n<=cfg.total;n++)if(!slots.has(n))return join(n)});
+  $('rules').innerHTML=`<div class="rule"><b>${vnd(cfg.first+cfg.firstFee)}</b>Ngày đầu: mọi suất đóng (${vnd(cfg.first)} cho người hốt${cfg.firstFee?' + '+vnd(cfg.firstFee)+' phí':''}).</div><div class="rule"><b>${vnd(cfg.alive+cfg.aliveFee)}</b>Các ngày sau: suất chưa hốt.</div><div class="rule or"><b>${vnd(cfg.dead+cfg.deadFee)}</b>Suất đã hốt, từ hôm sau đến hết phường.</div><div class="rule"><b>0đ</b>Người hốt hôm nào không đóng hôm đó.</div>${cfg.deposit?`<div class="rule"><b>${vnd(cfg.deposit)}</b>Tiền cọc mỗi suất, trả lại khi hết phường nếu không nợ.</div>`:''}`;
+  $('secAdm').hidden=!isAdmin;if(isAdmin)updAdm();
+  renderList();renderHist();
+}
+
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),f=$('flt').value,k=curK(),out=[];
+  for(let n=1;n<=cfg.total;n++){const s=slots.get(n);
+    if(f==='empty'){if(s)continue}else{if(!s)continue;
+      if(f==='alive'&&wonAt(n))continue;if(f==='dead'&&!wonAt(n))continue;
+      if(f==='unpaid'&&(!k||!tot(due(n,k))||payV(n,k)))continue;if(f==='debt'&&!debt(n).days)continue}
+    if(q&&!(String(n)===q||(s&&((s.name||'').toLowerCase().includes(q)||(s.phone||'').includes(q)))))continue;
+    out.push(n)}
+  return out;
+}
+function renderList(){
+  const list=filtered(),k=curK(),pages=Math.max(1,Math.ceil(list.length/PER));if(page>=pages)page=pages-1;
+  const canJoin=!mySlot()&&myCount()<MAXR;
+  $('tb').innerHTML=list.slice(page*PER,page*PER+PER).map(n=>{const s=slots.get(n);
+    if(!s)return `<tr><td><b>${n}</b></td><td class="mut">Trống</td><td></td><td></td><td></td><td>${canJoin?`<button class="sm" data-join="${n}">Chọn</button> `:''}${isAdmin?`<button class="sm" data-add="${n}">Thêm hộ</button>`:''}</td></tr>`;
+    const w=wonAt(n),t=tot(due(n,k)),v=payV(n,k),db_=debt(n);
+    const st=(w===k&&k?'<span class="tag win">Hốt hôm nay</span>':w?`<span class="tag dead">Hốt ngày ${w}</span>`:'<span class="tag">Chưa hốt</span>')+(deps[n]?' <span class="tag">Cọc</span>':'');
+    const pd=!k||!t?'':v===2?'<span class="ok">✓ Đã xác nhận</span>':v===1?'<span class="ok">Đã báo</span>':'<span class="mut">Chưa</span>';
+    const act=isAdmin?`${k&&t?(v===2?`<button class="sm" data-unpay="${n}">Bỏ</button>`:`<button class="sm" data-conf="${n}">Xác nhận</button>`):''} <button class="sm" data-edit="${n}">Sửa</button>`:'';
+    return `<tr><td><b>${n}</b></td><td>${esc(s.name)}${isAdmin&&s.phone?`<div class="mut">${esc(s.phone)}</div>`:''}</td><td>${st}</td><td>${k&&t?vnd(t)+' · ':''}${pd}</td><td>${db_.days?`<span class="bad">${db_.days} ngày · ${vnd(db_.amt)}</span>`:''}</td><td>${act}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Không có suất nào khớp.</td></tr>';
+  $('pInfo').textContent=`Trang ${page+1}/${pages} · ${list.length} suất`;$('pPrev').disabled=page===0;$('pNext').disabled=page>=pages-1;
+}
+function renderHist(){
+  $('hist').innerHTML=kys.slice().reverse().map(x=>{const s=stats(x.k);return `<tr><td>${esc(dayLbl(x.k))}</td><td>Suất ${x.slot} · ${esc(slots.get(x.slot)?.name||'')}</td><td>${vnd(s.pot)}</td><td>${s.paid}/${s.payers}</td></tr>`}).join('')||'<tr><td colspan="4" class="mut">Chưa có ngày nào.</td></tr>';
+}
+
+async function join(n){
+  if(!prof.name||!prof.acc||!prof.bin){location.hash='#me';return}
+  if(!dlgConfirm(`Vào phòng ${room}, suất ${n}?`,`Bạn sẽ đóng tiền mỗi ngày đến hết ${cfg.total} ngày. Mỗi người tối đa ${MAXR} phòng (bạn đang có ${myCount()}).`,async()=>{
+    const b=writeBatch(db),p={name:prof.name,phone:prof.phone,bin:prof.bin,acc:prof.acc,holder:prof.holder};
+    b.set(doc(db,'users',me.uid),{rooms:{[rid(room)]:n}},{merge:true});
+    b.set(chunkRef(n),{s:{[n]:{uid:me.uid,...p,at:Date.now()}},last:String(n),room:rid(room)},{merge:true});
+    await b.commit();
+  }))return;
+}
+
+async function onListClick(e){
+  const b=e.target.closest('button');if(!b)return;const k=curK();
+  try{
+    if(b.dataset.join)return join(+b.dataset.join);
+    if(b.dataset.add)return slotForm(+b.dataset.add,null);
+    if(b.dataset.edit)return slotForm(+b.dataset.edit,slots.get(+b.dataset.edit));
+    if(b.dataset.conf){b.disabled=true;const key=k+'_'+b.dataset.conf;await setDoc(payRef(k),{d:{[key]:2},last:key,room:rid(room)},{merge:true})}
+    if(b.dataset.unpay){b.disabled=true;await updateDoc(payRef(k),{['d.'+k+'_'+b.dataset.unpay]:deleteField()})}
+  }catch(err){showErr(err);b.disabled=false}
+}
+
+// ---------------- dialogs
+function dlgConfirm(title,body,fn){
+  $('dlgForm').innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p><p class="mut" id="dMsg"></p><p style="display:flex;gap:10px;justify-content:flex-end"><button value="no">Thôi</button><button class="pri" id="dOk" type="button">Đồng ý</button></p>`;
+  $('dlg').showModal();
+  $('dOk').onclick=async()=>{$('dOk').disabled=true;$('dMsg').textContent='Đang lưu…';try{await fn();$('dlg').close()}catch(err){$('dMsg').textContent=err?.code==='permission-denied'?'Không thực hiện được (suất đã có người, hoặc bạn đã đủ phòng).':err.message;$('dOk').disabled=false}};
+  return true;
+}
+function slotForm(n,s){
+  s=s||{};
+  $('dlgForm').innerHTML=`<h3>${s.name?'Sửa':'Thêm hộ'} suất ${n} · Phòng ${room}</h3>
+  <label for="sName">Họ tên</label><input id="sName" value="${esc(s.name||'')}">
+  <label for="sPhone">Số điện thoại</label><input id="sPhone" type="tel" value="${esc(s.phone||'')}">
+  <label for="sBin">Ngân hàng</label><select id="sBin">${bankOpts(s.bin)}</select>
+  <div class="row2"><div><label for="sAcc">Số TK</label><input id="sAcc" inputmode="numeric" value="${esc(s.acc||'')}"></div><div><label for="sHolder">Chủ TK</label><input id="sHolder" value="${esc(s.holder||'')}"></div></div>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="sDep" style="width:22px;min-height:22px" ${deps[n]?'checked':''}> Đã đặt cọc</label>
+  ${s.uid?'<p class="mut">Suất này do thành viên tự đăng ký.</p>':''}
+  <p class="mut" id="sMsg"></p>
+  <p style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">${s.name?'<button type="button" id="sDel">Xoá suất</button>':''}<button value="no">Thôi</button><button class="pri" type="button" id="sOk">Lưu</button></p>`;
+  $('dlg').showModal();
+  $('sOk').onclick=async()=>{const e={name:$('sName').value.trim(),phone:$('sPhone').value.trim(),bin:$('sBin').value,acc:$('sAcc').value.replace(/\s/g,''),holder:$('sHolder').value.trim().toUpperCase()};
+    if(!e.name){$('sMsg').textContent='Nhập họ tên.';return}
+    try{const b=writeBatch(db);b.set(chunkRef(n),{s:{[n]:{uid:s.uid||null,...e,at:s.at||Date.now()}},last:String(n),room:rid(room)},{merge:true});
+      b.set(doc(db,'rooms',rid(room),'meta','deps'),{[n]:$('sDep').checked||deleteField()},{merge:true});await b.commit();$('dlg').close()}catch(err){$('sMsg').textContent=err.message}};
+  $('sDel')&&($('sDel').onclick=async()=>{if($('sDel').dataset.sure!=='1'){$('sDel').dataset.sure='1';$('sDel').textContent='Bấm lần nữa để xoá';return}
+    try{const b=writeBatch(db);b.update(chunkRef(n),{['s.'+n]:deleteField()});if(s.uid)b.update(doc(db,'users',s.uid),{['rooms.'+rid(room)]:deleteField()});await b.commit();$('dlg').close()}catch(err){$('sMsg').textContent=err.message}});
+}
+
+// ---------------- room admin panel
+function renderAdm(){
+  $('adm').innerHTML=`<div class="card"><h3>Ngày bắt đầu</h3><input id="aStart" type="date" aria-label="Ngày bắt đầu"><p style="margin:10px 0 0"><button id="aStartSave">Lưu</button> <span class="mut" id="aStartMsg"></span></p></div>
+  <div class="card"><h3>Chốt người hốt</h3><p class="mut" id="aNext"></p><label for="aSlot">Số suất</label><input id="aSlot" type="number" min="1" inputmode="numeric">
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0"><button id="aCheck">Xem trước</button><button id="aRand">Bốc thăm</button></p><div id="aPick" class="mut"></div>
+    <p><button class="sm" id="aUndo">Huỷ ngày gần nhất</button></p></div>`;
+  $('aStartSave').onclick=async()=>{try{await setDoc(doc(db,'rooms',rid(room)),{start:$('aStart').value},{merge:true});$('aStartMsg').textContent='Đã lưu.'}catch(e){showErr(e)}};
+  $('aCheck').onclick=()=>pick(parseInt($('aSlot').value,10));
+  $('aRand').onclick=()=>{const c=[...slots.keys()].filter(n=>!wonAt(n)&&!(cfg.blockDebt&&debt(n).days));if(!c.length){$('aPick').textContent='Không còn suất hợp lệ để bốc.';return}const n=c[Math.floor(Math.random()*c.length)];$('aSlot').value=n;pick(n)};
+  $('aUndo').onclick=()=>{const k=curK();if(!k)return;dlgConfirm(`Huỷ ngày ${k}?`,`Bỏ người hốt suất ${winnerOf(k)} của ngày ${k}.`,async()=>{const b=writeBatch(db);b.update(doc(db,'rooms',rid(room)),{['winners.'+k]:deleteField()});b.set(doc(db,'config','summary'),{days:{[rid(room)]:k-1}},{merge:true});await b.commit()})};
+}
+function updAdm(){
+  const k=curK();$('aNext').textContent=`Sẽ chốt ${dayLbl(k+1)}. Còn ${[...slots.keys()].filter(n=>!wonAt(n)).length} suất chưa hốt.`;
+  if(document.activeElement!==$('aStart'))$('aStart').value=roomDoc.start||'';
+}
+function pick(n){
+  const k=curK()+1,box=$('aPick');
+  if(k>cfg.total){box.textContent='Phòng đã hết ngày.';return}
+  if(!slots.has(n)){box.textContent='Suất này chưa có người.';return}
+  if(wonAt(n)){box.textContent=`Suất ${n} đã hốt ngày ${wonAt(n)}.`;return}
+  const dd=debt(n);if(dd.days&&cfg.blockDebt){box.textContent=`Suất ${n} đang nợ ${dd.days} ngày nên không được hốt.`;return}
+  const save=kys;kys=[...kys,{k,slot:n}];const st=stats(k);kys=save;
+  dlgConfirm(`Chốt ${dayLbl(k)}: suất ${n}`,`${slots.get(n).name} hốt. Dự kiến nhận ${vnd(st.pot)} từ ${st.payers} suất.`,async()=>{
+    const b=writeBatch(db);b.set(doc(db,'rooms',rid(room)),{winners:{[k]:n}},{merge:true});b.set(doc(db,'config','summary'),{days:{[rid(room)]:k}},{merge:true});await b.commit();box.textContent='';$('aSlot').value=''});
+}
+
+// rerender table labels for mobile
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i++;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
+</script>
+</body>
+</html>
