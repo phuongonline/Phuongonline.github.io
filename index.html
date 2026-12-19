@@ -295,7 +295,7 @@ function renderRoom(full){
     <section><div class="wrap"><h2>Cách tính tiền mỗi kỳ</h2><div class="rules" id="rules"></div></div></section>
     <section id="secAdm" hidden><div class="wrap"><h2>Quản lý phòng ${room}</h2><div class="rules" style="gap:16px" id="adm"></div></div></section>
     <section><div class="wrap"><h2>Danh sách suất</h2>
-      <div class="tools"><input id="q" type="search" placeholder="Tìm tên, số suất, SĐT" aria-label="Tìm"><select id="flt" aria-label="Lọc"><option value="all">Có người</option><option value="alive">Chưa hốt</option><option value="dead">Đã hốt</option><option value="unpaid">Chưa đóng hôm nay</option><option value="debt">Đang nợ</option><option value="empty">Suất trống</option></select></div>
+      <div class="tools"><input id="q" type="search" placeholder="Tìm tên, số suất, SĐT" aria-label="Tìm"><select id="flt" aria-label="Lọc"><option value="all">Tất cả suất</option><option value="empty">Suất trống</option><option value="filled">Có người</option><option value="alive">Chưa hốt</option><option value="dead">Đã hốt</option><option value="unpaid">Chưa đóng hôm nay</option><option value="debt">Đang nợ</option></select></div>
       <table class="stack"><thead><tr><th>Suất</th><th>Thành viên</th><th>Trạng thái</th><th>Kỳ này</th><th>Nợ</th><th></th></tr></thead><tbody id="tb"></tbody></table>
       <div class="pager"><button id="pPrev">‹ Trước</button><span id="pInfo" class="mut"></span><button id="pNext">Sau ›</button></div></div></section>
     <section><div class="wrap"><h2>Lịch sử các kỳ</h2><div style="overflow-x:auto"><table><thead><tr><th>Kỳ</th><th>Người hốt</th><th>Quỹ</th><th>Đã đóng</th></tr></thead><tbody id="hist"></tbody></table></div></div></section>`;
@@ -316,6 +316,7 @@ function renderRoom(full){
   if(ms){
     const db_=debt(ms);
     info+=`<p>Bạn ở <b>suất ${ms}</b>${wonAt(ms)?` · <span class="tag dead">Đã hốt ${u()} ${wonAt(ms)}</span>`:(BYSLOT()?` · <span class="tag">Sẽ hốt ${esc(dayLbl(ms))}</span>`:' · <span class="tag">Chưa hốt</span>')}${deps[ms]?' · <span class="tag">Đã cọc</span>':''}</p>`;
+    info+=roomDoc.start?`<p><button class="sm" id="btnCal">Thêm lịch nhắc đóng tiền vào điện thoại (8h sáng)</button></p>`:'<p class="mut">Chủ phường chưa đặt ngày bắt đầu nên chưa tạo được lịch nhắc.</p>';
     if(db_.days)info+=`<p class="bad">Bạn đang nợ ${db_.days} kỳ, tổng ${vnd(db_.amt)}. Hãy đóng bù và báo chủ phường.</p>`;
     if(k){const t=tot(d),v=payV(ms,k);
       info+=`<div class="mut" style="margin-top:10px">Bạn cần đóng ${NOW()}</div><div class="due">${vnd(t)}</div>`;
@@ -331,6 +332,7 @@ function renderRoom(full){
     info+=`<div class="fee"><div class="qr" style="aspect-ratio:54/64">${u?`<img alt="QR phí quản lý" src="${esc(u)}">`:'Chưa có'}</div><div><b>Phí quản lý ${vnd(myFee)}</b><div class="mut">Chuyển riêng cho chủ phường${cfg.feeAcc?': '+esc(bankName(cfg.feeBin))+' · '+esc(cfg.feeAcc):''}</div></div></div>`}
   $('infoCol').innerHTML=info;
   $('btnPaid')&&($('btnPaid').onclick=async()=>{$('btnPaid').disabled=true;const key=k+'_'+ms;try{await setDoc(payRef(k),{d:{[key]:1},last:key,room:rid(room)},{merge:true})}catch(e){showErr(e);$('btnPaid').disabled=false}});
+  $('btnCal')&&($('btnCal').onclick=()=>makeICS(ms));
   $('btnJoin')&&($('btnJoin').onclick=()=>{for(let n=1;n<=cfg.total;n++)if(!slots.has(n))return join(n)});
   $('rules').innerHTML=`<div class="rule"><b>${vnd(cfg.first+cfg.firstFee)}</b>${U()} đầu tiên: mọi suất đóng (${vnd(cfg.first)} cho người hốt${cfg.firstFee?' + '+vnd(cfg.firstFee)+' phí':''}).</div><div class="rule"><b>${vnd(cfg.alive+cfg.aliveFee)}</b>Các ${u()} sau: suất chưa hốt.</div><div class="rule or"><b>${vnd(cfg.dead+cfg.deadFee)}</b>Suất đã hốt, từ ${NEXT()} đến hết phường.</div><div class="rule"><b>0đ</b>Người hốt kỳ nào không đóng kỳ đó.</div>${BYSLOT()?`<div class="rule"><b>Suất = kỳ hốt</b>Chọn suất số mấy thì hốt kỳ thứ mấy. Suất nhỏ hốt sớm, suất lớn hốt muộn.</div>`:''}${cfg.deposit?`<div class="rule"><b>${vnd(cfg.deposit)}</b>Tiền cọc mỗi suất, trả lại khi hết phường nếu không nợ.</div>`:''}`;
   $('secAdm').hidden=!isAdmin;if(isAdmin)updAdm();
@@ -340,7 +342,7 @@ function renderRoom(full){
 function filtered(){
   const q=$('q').value.trim().toLowerCase(),f=$('flt').value,k=curK(),out=[];
   for(let n=1;n<=cfg.total;n++){const s=slots.get(n);
-    if(f==='empty'){if(s)continue}else{if(!s)continue;
+    if(f==='empty'){if(s)continue}else if(f==='all'){}else{if(!s)continue;
       if(f==='alive'&&wonAt(n))continue;if(f==='dead'&&!wonAt(n))continue;
       if(f==='unpaid'&&(!k||!tot(due(n,k))||payV(n,k)))continue;if(f==='debt'&&!debt(n).days)continue}
     if(q&&!(String(n)===q||(s&&((s.name||'').toLowerCase().includes(q)||(s.phone||'').includes(q)))))continue;
@@ -373,6 +375,27 @@ async function join(n){
   }))return;
 }
 
+function makeICS(n){
+  const [y,m,d]=roomDoc.start.split('-').map(Number),pad=x=>String(x).padStart(2,'0');
+  const ev=[],stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const esc2=t=>String(t).replace(/[\\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n');
+  for(let k=1;k<=cfg.total;k++){
+    const dt=MON()?new Date(y,m-1+k-1,d):new Date(y,m-1,d+k-1);
+    if(dt<new Date(new Date().toDateString()))continue;
+    let title,desc;
+    const w=winnerOf(k)??(BYSLOT()?k:null),won=wonAt(n)??(BYSLOT()?n:null);
+    if(w===n){title=`Phòng ${room}: hôm nay bạn hốt phường`;desc='Bạn không phải đóng kỳ này. Mở app để xem số tiền nhận.'}
+    else{const dead=won&&won<k,pot=k===1?cfg.first:dead?cfg.dead:cfg.alive,fee=k===1?cfg.firstFee:dead?cfg.deadFee:cfg.aliveFee;
+      title=`Phòng ${room}: đóng phường ${vnd(pot+fee)}`;desc=`${U()} ${k}. Mở app quét mã QR người hốt${w&&slots.get(w)?' ('+slots.get(w).name+')':''}.${BYSLOT()||winnerOf(k)?'':' Số tiền có thể khác nếu thứ tự hốt thay đổi.'}`}
+    const ds=`${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}`;
+    ev.push(['BEGIN:VEVENT',`UID:phuong-${rid(room)}-${n}-${k}@phuongonline`,`DTSTAMP:${stamp}`,`DTSTART:${ds}T080000`,`DTEND:${ds}T081500`,`SUMMARY:${esc2(title)}`,`DESCRIPTION:${esc2(desc)}`,`URL:${location.origin}/#p${room}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2(title)}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'));
+  }
+  if(!ev.length){showErr({message:'Không còn kỳ nào sắp tới để nhắc.'});return}
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PhuongOnline//VI','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
+  const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  const a=document.createElement('a');a.href=url;a.download=`nhac-dong-phuong-phong-${room}.ics`;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
 async function onListClick(e){
   const b=e.target.closest('button');if(!b)return;const k=curK();
   try{
