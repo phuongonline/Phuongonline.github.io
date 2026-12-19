@@ -121,8 +121,9 @@ $('iab').hidden = !isIAB;
 function showErr(e){const m=e?.code==='permission-denied'?'Bạn không có quyền làm việc này.':(e?.message||String(e));$('err').textContent='Lỗi: '+m;$('err').hidden=false;setTimeout(()=>$('err').hidden=true,8000)}
 
 // ---------------- global state
-let me=null, prof={}, cfg={...DEF}, ownerUid=undefined, summary={}, isAdmin=false;
+let me=null, prof={}, cfg={...DEF}, gcfg={...DEF}, sinfo={}, ownerUid=undefined, summary={}, isAdmin=false;
 let route='', room=0, roomDoc={}, kys=[], slots=new Map(), pays={}, deps={}, unsubRoom=[], page=0;
+function mergeCfg(){cfg={...gcfg,...(room&&roomDoc.cfg?roomDoc.cfg:{})}}
 const myRooms = () => Object.fromEntries(Object.entries(prof.rooms||{}).filter(([,v])=>v));
 const myCount = () => Object.keys(myRooms()).length;
 const MAXR_ = () => Math.min(5, Math.max(1, +cfg.maxRooms || 5));
@@ -169,9 +170,9 @@ onAuthStateChanged(auth,u=>{
   me=u;globalUnsubs.forEach(f=>f());globalUnsubs=[];
   $('userBox').innerHTML=u?`<span class="mut" style="color:inherit">${esc(u.displayName||u.email||'')}</span> <button class="sm" id="btnOut">Đăng xuất</button>`:'';
   if(u){$('btnOut').onclick=()=>signOut(auth);
-    globalUnsubs.push(onSnapshot(doc(db,'config','main'),s=>{cfg={...DEF,...(s.exists()?s.data():{})};render()},showErr));
+    globalUnsubs.push(onSnapshot(doc(db,'config','main'),s=>{gcfg={...DEF,...(s.exists()?s.data():{})};mergeCfg();render()},showErr));
     globalUnsubs.push(onSnapshot(doc(db,'config','owner'),s=>{ownerUid=s.exists()?s.data().uid:null;isAdmin=ownerUid===u.uid;render()},showErr));
-    globalUnsubs.push(onSnapshot(doc(db,'config','summary'),s=>{summary=s.exists()?(s.data().days||{}):{};render()},showErr));
+    globalUnsubs.push(onSnapshot(doc(db,'config','summary'),s=>{summary=s.exists()?(s.data().days||{}):{};sinfo=s.exists()?(s.data().info||{}):{};render()},showErr));
     globalUnsubs.push(onSnapshot(doc(db,'users',u.uid),s=>{prof=s.exists()?s.data():{};render()},showErr));
   }else{prof={};ownerUid=undefined;isAdmin=false}
   route=null;go();
@@ -184,9 +185,9 @@ function go(){
   const nroute=nr?'room':h==='#me'?'me':h==='#admin'?'admin':'home';
   if(nroute===route&&nr===room)return;
   route=nroute;
-  if(nr!==room||!me||(nr&&!unsubRoom.length)){unsubRoom.forEach(f=>f());unsubRoom=[];room=nr;roomDoc={};kys=[];slots=new Map();pays={};deps={};page=0;
+  if(nr!==room||!me||(nr&&!unsubRoom.length)){unsubRoom.forEach(f=>f());unsubRoom=[];room=nr;roomDoc={};mergeCfg();kys=[];slots=new Map();pays={};deps={};page=0;
     if(room&&me){const R=rid(room);
-      unsubRoom.push(onSnapshot(doc(db,'rooms',R),s=>{roomDoc=s.exists()?s.data():{};kys=Object.entries(roomDoc.winners||{}).filter(([,v])=>v!=null).map(([k,v])=>({k:+k,slot:+v})).sort((a,b)=>a.k-b.k);render()},showErr));
+      unsubRoom.push(onSnapshot(doc(db,'rooms',R),s=>{roomDoc=s.exists()?s.data():{};mergeCfg();kys=Object.entries(roomDoc.winners||{}).filter(([,v])=>v!=null).map(([k,v])=>({k:+k,slot:+v})).sort((a,b)=>a.k-b.k);render()},showErr));
       unsubRoom.push(onSnapshot(collection(db,'rooms',R,'chunks'),s=>{const mm=new Map();s.forEach(d=>{for(const [n,v] of Object.entries(d.data().s||{}))if(v&&v.name)mm.set(+n,v)});slots=mm;render()},showErr));
       unsubRoom.push(onSnapshot(collection(db,'rooms',R,'pays'),s=>{const p={};s.forEach(d=>Object.assign(p,d.data().d||{}));pays=p;render()},showErr));
       unsubRoom.push(onSnapshot(doc(db,'rooms',R,'meta','deps'),s=>{deps=s.exists()?s.data():{};render()},showErr));
@@ -219,9 +220,9 @@ function renderHome(){
   const needProfile=!prof.name||!prof.acc;
   const owner=ownerUid===null?`<div class="notice">App chưa có chủ phường. Nếu bạn là người lập app, vào <a href="#admin"><b>Quản lý</b></a> để nhận quyền.</div>`:'';
   let tiles='';
-  for(let r=1;r<=ROOMS;r++){const d=summary[rid(r)]||0,m=mine[rid(r)];
+  for(let r=1;r<=ROOMS;r++){const d=summary[rid(r)]||0,m=mine[rid(r)],inf={...gcfg,...(sinfo[rid(r)]||{})},uu=inf.cycle==='month'?'tháng':'ngày';
     if(f==='mine'&&!m)continue;if(f==='run'&&!d)continue;if(f==='new'&&d)continue;
-    tiles+=`<a class="room${m?' mine':''}" href="#p${r}"><b>Phòng ${r}</b><span>${d?(d>=cfg.total?'Đã kết thúc':'Đang '+u()+' '+d):'Chưa bắt đầu'}${m?'<br>Suất của bạn: '+esc(m):''}</span></a>`}
+    tiles+=`<a class="room${m?' mine':''}" href="#p${r}"><b>Phòng ${r}</b><span>${(+inf.total)} suất · ${vnd(inf.alive)}/${uu}<br>${d?(d>=inf.total?'Đã kết thúc':'Đang '+uu+' '+d):'Chưa bắt đầu'}${m?'<br>Suất của bạn: '+esc(m):''}</span></a>`}
   view.innerHTML=`<section><div class="wrap">${owner}
     ${needProfile?`<div class="notice">Bạn chưa nhập tài khoản ngân hàng nhận tiền. <a href="#me"><b>Nhập ngay</b></a> trước khi vào phòng.</div>`:''}
     <h2>Phòng của bạn (${myCount()}/${MAXR_()})</h2>
@@ -261,7 +262,7 @@ function renderMe(full){
 
 // ---------------- admin (global)
 function renderAdmin(full){
-  $('ttl').textContent='Quản lý';$('lead').textContent='Cài đặt chung cho cả 100 phòng.';
+  $('ttl').textContent='Quản lý';$('lead').textContent='Cài đặt mặc định. Phòng nào chưa có cài đặt riêng sẽ dùng cài đặt này.';
   if(ownerUid===null){view.innerHTML=`<section><div class="wrap"><div class="card"><h3>Nhận quyền chủ phường</h3><p>App chưa có chủ phường. Người bấm nút này đầu tiên sẽ là chủ phường vĩnh viễn (quản lý mọi phòng).</p><button class="pri" id="claim">Tôi là chủ phường</button></div></div></section>`;
     $('claim').onclick=()=>setDoc(doc(db,'config','owner'),{uid:me.uid}).catch(showErr);return}
   if(!isAdmin){view.innerHTML=`<section><div class="wrap"><p>Chỉ chủ phường mới vào được trang này.</p></div></section>`;return}
@@ -412,10 +413,23 @@ function slotForm(n,s){
 
 // ---------------- room admin panel
 function renderAdm(){
-  $('adm').innerHTML=`<div class="card"><h3>Ngày bắt đầu kỳ 1</h3><input id="aStart" type="date" aria-label="Ngày bắt đầu"><p style="margin:10px 0 0"><button id="aStartSave">Lưu</button> <span class="mut" id="aStartMsg"></span></p></div>
+  $('adm').innerHTML=`<div class="card" id="rCfgCard"><h3>Cài đặt riêng phòng này</h3><p class="mut" id="rcNote"></p>
+    <div class="row2"><div><label for="rcTotal">Số suất</label><input id="rcTotal" type="number" min="1" max="400"></div><div><label for="rcCycle">Chu kỳ đóng</label><select id="rcCycle"><option value="day">Theo ngày</option><option value="month">Theo tháng</option></select></div></div>
+    <label for="rcOrder">Thứ tự hốt</label><select id="rcOrder"><option value="slot">Theo số suất (suất 5 hốt kỳ 5)</option><option value="draw">Chủ phường chốt / bốc thăm</option></select>
+    <div class="row2"><div><label for="rcFirst">Kỳ đầu: vào quỹ</label><input id="rcFirst" type="number" min="0"></div><div><label for="rcFirstFee">Kỳ đầu: phí</label><input id="rcFirstFee" type="number" min="0"></div>
+    <div><label for="rcAlive">Chưa hốt: vào quỹ</label><input id="rcAlive" type="number" min="0"></div><div><label for="rcAliveFee">Chưa hốt: phí</label><input id="rcAliveFee" type="number" min="0"></div>
+    <div><label for="rcDead">Đã hốt: vào quỹ</label><input id="rcDead" type="number" min="0"></div><div><label for="rcDeadFee">Đã hốt: phí</label><input id="rcDeadFee" type="number" min="0"></div>
+    <div><label for="rcDeposit">Tiền cọc</label><input id="rcDeposit" type="number" min="0"></div></div>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><button class="pri" id="rcSave">Lưu cài đặt phòng</button><button id="rcReset">Dùng cài đặt mặc định</button></p><p class="mut" id="rcMsg"></p></div>
+  <div class="card"><h3>Ngày bắt đầu kỳ 1</h3><input id="aStart" type="date" aria-label="Ngày bắt đầu"><p style="margin:10px 0 0"><button id="aStartSave">Lưu</button> <span class="mut" id="aStartMsg"></span></p></div>
   <div class="card"><h3>Chốt người hốt</h3><p class="mut" id="aNext"></p><label for="aSlot">Số suất</label><input id="aSlot" type="number" min="1" inputmode="numeric">
     <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0"><button class="pri" id="aSeq">Chốt kỳ tiếp theo đúng thứ tự</button><button id="aCheck">Xem trước suất khác</button><button id="aRand">Bốc thăm</button></p><div id="aPick" class="mut"></div>
     <p><button class="sm" id="aUndo">Huỷ kỳ gần nhất</button></p></div>`;
+  const RCF=[['rcTotal','total'],['rcFirst','first'],['rcFirstFee','firstFee'],['rcAlive','alive'],['rcAliveFee','aliveFee'],['rcDead','dead'],['rcDeadFee','deadFee'],['rcDeposit','deposit']];
+  $('rcSave').onclick=async()=>{const c={cycle:$('rcCycle').value,order:$('rcOrder').value};for(const [i,k] of RCF)c[k]=Math.max(0,+$(i).value||0);c.total=Math.min(400,Math.max(1,c.total||30));
+    const b=writeBatch(db);b.set(doc(db,'rooms',rid(room)),{cfg:c},{merge:true});b.set(doc(db,'config','summary'),{info:{[rid(room)]:{total:c.total,cycle:c.cycle,alive:c.alive}}},{merge:true});
+    try{await b.commit();$('rcMsg').textContent='Đã lưu cài đặt riêng cho phòng '+room+'.'}catch(e){showErr(e)}};
+  $('rcReset').onclick=async()=>{const b=writeBatch(db);b.set(doc(db,'rooms',rid(room)),{cfg:deleteField()},{merge:true});b.set(doc(db,'config','summary'),{info:{[rid(room)]:deleteField()}},{merge:true});try{await b.commit();$('rcMsg').textContent='Phòng này dùng lại cài đặt mặc định.'}catch(e){showErr(e)}};
   $('aStartSave').onclick=async()=>{try{await setDoc(doc(db,'rooms',rid(room)),{start:$('aStart').value},{merge:true});$('aStartMsg').textContent='Đã lưu.'}catch(e){showErr(e)}};
   $('aCheck').onclick=()=>pick(parseInt($('aSlot').value,10));
   $('aSeq').onclick=()=>{const k=curK()+1;let n=k;if(wonAt(n)||!slots.has(n)){n=[...slots.keys()].filter(x=>!wonAt(x)).sort((a,b)=>a-b)[0]}if(!n){$('aPick').textContent='Không còn suất nào chưa hốt.';return}pick(n);if(n!==k)$('aPick').textContent=`Suất ${k} trống hoặc đã hốt, chuyển sang suất ${n}.`};
@@ -425,6 +439,8 @@ function renderAdm(){
 function updAdm(){
   const k=curK();$('aSeq').hidden=!BYSLOT();$('aRand').hidden=BYSLOT();$('aNext').textContent=`Sẽ chốt ${dayLbl(k+1)}${BYSLOT()?` · theo thứ tự là suất ${k+1}${slots.get(k+1)?' — '+slots.get(k+1).name:' (trống)'}`:''}. Còn ${[...slots.keys()].filter(n=>!wonAt(n)).length} suất chưa hốt.`;
   if(document.activeElement!==$('aStart'))$('aStart').value=roomDoc.start||'';
+  if(!$('rCfgCard').contains(document.activeElement)){for(const [i,k] of [['rcTotal','total'],['rcFirst','first'],['rcFirstFee','firstFee'],['rcAlive','alive'],['rcAliveFee','aliveFee'],['rcDead','dead'],['rcDeadFee','deadFee'],['rcDeposit','deposit']])$(i).value=cfg[k]??0;$('rcCycle').value=cfg.cycle||'day';$('rcOrder').value=cfg.order||'slot'}
+  $('rcNote').textContent=(roomDoc.cfg?'Phòng này đang dùng cài đặt riêng.':'Phòng này đang dùng cài đặt mặc định.')+(k?' Phòng đã chạy '+k+' kỳ, đổi mức tiền bây giờ sẽ làm sai sổ các kỳ cũ.':'');
 }
 function pick(n){
   const k=curK()+1,box=$('aPick');
